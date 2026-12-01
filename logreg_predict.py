@@ -3,6 +3,8 @@ from math import log
 from math import exp
 import numpy as np
 
+"""
+#Ravenclaw
 thetas = np.array(
     [
         0.17702106,
@@ -20,6 +22,27 @@ thetas = np.array(
         0.02531483,
     ]
 )
+"""
+
+
+thetas = np.array(
+    [
+        0.09844217,
+        1.14751604,
+        1.09340307,
+        -1.14751604,
+        0.56262735,
+        -0.65640509,
+        -1.25094675,
+        0.74167836,
+        0.67548785,
+        -0.42351468,
+        0.01160802,
+        -0.07923787,
+        -0.50334331
+    ]
+)
+
 
 feature_cols = [
         "Arithmancy",
@@ -59,7 +82,7 @@ dataset_features = dataset[
 
 dataset_y = dataset["Hogwarts House"]
 
-mapping = {"Slytherin" : 0, "Gryffindor":0, "Hufflepuff":0, "Ravenclaw":1}
+mapping = {"Slytherin" : 0, "Gryffindor":0, "Hufflepuff":1, "Ravenclaw":0}
 dataset_y = dataset_y.replace(mapping)
 dataset_y = dataset_y.to_numpy()
 
@@ -91,7 +114,7 @@ n_p = 0
 for student in dataset_features_z:
     r= predict(student, thetas)
     if r <= 0.5:
-        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Ravenclaw":
+        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Hufflepuff":
             print(r, "\033[94m", "=> Something", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
             n_n += 1
         else:
@@ -99,11 +122,11 @@ for student in dataset_features_z:
 
             p_n +=1
     else:
-        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Ravenclaw":
-            print(r,"\033[91m", "=> Ravenclaw","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
+        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Hufflepuff":
+            print(r,"\033[91m", "=> Hufflepuff","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
             n_p += 1
         else:
-            print(r,"\033[94m", "=> Ravenclaw","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
+            print(r,"\033[94m", "=> Hufflepuff","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
             p_p +=1
     i+=1
 
