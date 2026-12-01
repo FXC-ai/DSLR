@@ -25,7 +25,7 @@ thetas = np.array(
 """
 
 
-thetas = np.array(
+""" thetas = np.array(
     [
         0.09844217,
         1.14751604,
@@ -41,8 +41,9 @@ thetas = np.array(
         -0.07923787,
         -0.50334331
     ]
-)
+) """
 
+thetas = np.load("thetas.npy")
 
 feature_cols = [
         "Arithmancy",
