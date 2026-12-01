@@ -3,93 +3,6 @@ from math import log
 from math import exp
 import numpy as np
 
-"""
-#Ravenclaw
-thetas = np.array(
-    [
-        0.17702106,
-        -0.79490125,
-        0.57079987,
-        0.79490125,
-        0.47317897,
-        1.48024781,
-        1.12981636,
-        0.08037559,
-        0.1248873,
-        0.02466188,
-        0.01231237,
-        1.16439635,
-        0.02531483,
-    ]
-)
-"""
-
-
-""" thetas = np.array(
-    [
-        0.09844217,
-        1.14751604,
-        1.09340307,
-        -1.14751604,
-        0.56262735,
-        -0.65640509,
-        -1.25094675,
-        0.74167836,
-        0.67548785,
-        -0.42351468,
-        0.01160802,
-        -0.07923787,
-        -0.50334331
-    ]
-) """
-
-thetas = np.load("thetas.npy")
-
-feature_cols = [
-        "Arithmancy",
-        "Astronomy",
-        "Herbology",
-        "Defense Against the Dark Arts",
-        "Divination",
-        "Muggle Studies",
-        "Ancient Runes",
-        "History of Magic",
-        "Transfiguration",
-        "Potions",
-        "Care of Magical Creatures",
-        "Charms",
-        "Flying"
-    ]
-
-dataset = pd.read_csv('dataset_train.csv').dropna()
-
-dataset_features = dataset[
-        [
-            "Arithmancy",
-            "Astronomy",
-            "Herbology",
-            "Defense Against the Dark Arts",
-            "Divination",
-            "Muggle Studies",
-            "Ancient Runes",
-            "History of Magic",
-            "Transfiguration",
-            "Potions",
-            "Care of Magical Creatures",
-            "Charms",
-            "Flying"
-        ]
-    ]
-
-dataset_y = dataset["Hogwarts House"]
-
-mapping = {"Slytherin" : 0, "Gryffindor":0, "Hufflepuff":1, "Ravenclaw":0}
-dataset_y = dataset_y.replace(mapping)
-dataset_y = dataset_y.to_numpy()
-
-dataset_features_z = (dataset_features[feature_cols] - dataset_features[feature_cols].mean()) / dataset_features[feature_cols].std()
-dataset_features_z = dataset_features_z.to_numpy()
-
 def sigmoid (x):
     return 1/ (1 + exp(-x))
 
@@ -107,31 +20,73 @@ def predict(data, thetas):
     return sigmoid(scalar_product(data, thetas))
 
 
-i = 0
-p_p = 0
-n_n = 0
-p_n = 0
-n_p = 0
-for student in dataset_features_z:
-    r= predict(student, thetas)
-    if r <= 0.5:
-        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Hufflepuff":
-            print(r, "\033[94m", "=> Something", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
-            n_n += 1
-        else:
-            print(r, "\033[94m", "=> Something", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
+thetas_gryf = np.load("thetas_Gryffindor.npy")
+thetas_huff = np.load("thetas_Hufflepuff.npy")
+thetas_rave = np.load("thetas_Ravenclaw.npy")
+thetas_slyt = np.load("thetas_Slytherin.npy")
 
-            p_n +=1
-    else:
-        if dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')] != "Hufflepuff":
-            print(r,"\033[91m", "=> Hufflepuff","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
-            n_p += 1
-        else:
-            print(r,"\033[94m", "=> Hufflepuff","\033[0m", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')], "\033[0m")
-            p_p +=1
-    i+=1
+feature_cols = [
+        "Arithmancy",
+        "Astronomy",
+        "Herbology",
+        "Defense Against the Dark Arts",
+        "Divination",
+        "Muggle Studies",
+        "Ancient Runes",
+        "History of Magic",
+        "Transfiguration",
+        "Potions",
+        "Care of Magical Creatures",
+        "Charms",
+        "Flying"
+    ]
 
-print (p_p, n_n, p_n, n_p)
-print(p_p + n_n, p_n + n_p)
-print((p_p + n_n) / (p_p + n_n + p_n + n_p))
+def result_test_set():
+    dataset = pd.read_csv('dataset_test.csv')
+    dataset_features = dataset[feature_cols]
+    dataset_features_z = (dataset_features[feature_cols] - dataset_features[feature_cols].mean()) / dataset_features[feature_cols].std()
+    dataset_features_z = dataset_features_z.to_numpy()
+
+    predictions = list()
+    for student in dataset_features_z:
+        r_gryf = predict(student, thetas_gryf)
+        r_slyt = predict(student, thetas_slyt)
+        r_rave = predict(student, thetas_rave)
+        r_huff = predict(student, thetas_huff)
+
+        result = {"Hufflepuff" : r_huff, "Gryffindor" : r_gryf, "Ravenclaw" : r_rave, "Slytherin" : r_slyt}
+
+        predictions.append(max(result, key=result.get))
+    
+    df = pd.DataFrame(predictions, columns=["Hogwarts House"])
+    df.to_csv("result.csv")
+
+
+def result_train_set():
+    dataset = pd.read_csv('dataset_train.csv').dropna()
+    dataset_features = dataset[feature_cols]
+    dataset_features_z = (dataset_features[feature_cols] - dataset_features[feature_cols].mean()) / dataset_features[feature_cols].std()
+    dataset_features_z = dataset_features_z.to_numpy()
+
+    i = 0
+    yes = 0
+    for student in dataset_features_z:
+        r_gryf = predict(student, thetas_gryf)
+        r_slyt = predict(student, thetas_slyt)
+        r_rave = predict(student, thetas_rave)
+        r_huff = predict(student, thetas_huff)
+
+        result = {"Hufflepuff" : r_huff, "Gryffindor" : r_gryf, "Ravenclaw" : r_rave, "Slytherin" : r_slyt}
+        if(max(result, key=result.get) == dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')]):
+            yes += 1
+        print(max(result, key=result.get), " ", dataset.iloc[i, dataset.columns.get_loc('Hogwarts House')])
+        i+=1
+
+    print(yes/i)
+
+
+
+
+result_test_set()
+result_train_set()
 
