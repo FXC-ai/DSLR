@@ -3,11 +3,19 @@ from math import log
 from math import exp
 import numpy as np
 
+pd.set_option('display.max_columns', None)
+pd.set_option('display.width', None) 
+
+
 class logistic_regression_train:
     def __init__ (self, x_dataset, y_dataset, features, categories):
         self.categories = categories
+        
         # x_dataset["Best Hand"] = x_dataset["Best Hand"].replace({"Right" : 1, "Left" : 0})
-        self.x_train = ((x_dataset[features] - x_dataset[features].mean()) / x_dataset[features].std()).to_numpy()
+        x_dataframe = ((x_dataset[features] - x_dataset[features].mean()) / x_dataset[features].std())
+        x_dataframe["Bias"] = 1
+        features.append("Bias")
+        self.x_train = x_dataframe.to_numpy()
         self.y_train = dict()
         mapping = dict()
         for category in categories:
@@ -18,7 +26,8 @@ class logistic_regression_train:
             mapping[category] = 0
         self.thetas = np.zeros(len(features))
         with np.printoptions(precision=2, suppress=True):
-            print(self.thetas)
+            print("Initialisation ", self.thetas)
+        print(self.x_train)
 
     def sigmoid (self, value):
         return 1/ (1 + exp(-value))
@@ -80,7 +89,7 @@ class logistic_regression_train:
             self.thetas = np.zeros(len(features))
             lossii = 1
             i = 0
-            while lossii > 0.13:
+            for i in range(3000):
                 self.thetas = self.train(0.01, category)
                 if i % 100 == 0:
                     lossii = self.loss(category)
@@ -105,19 +114,76 @@ features = [
         "Care of Magical Creatures",
         "Charms",
         "Flying",
+        #"Bias"
     ]
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-dataset = pd.read_csv('dataset_train.csv').dropna()
 
-x_dataset = dataset[features]
+print ("Chargement des données d'entraînement :")
+dataset = pd.read_csv('dataset_train.csv')
+print(dataset[dataset.isna().any(axis=1)])
 
-y_dataset = dataset["Hogwarts House"]
 
-lr_train = logistic_regression_train(x_dataset, y_dataset, features, categories)
+print ("Préprocessing : Nan sont remplacés par la moyenne de la colonne")
+dataset[features] = dataset[features].fillna(dataset[features].mean())
+
+
+
+print ("Separation du dataframe en donnéés d'entrainement et données de test")
+#train_df = dataset.sample(frac=0.8)
+#test_df = dataset.drop(train_df.index)
+
+limite = int(len(dataset) * 0.8)
+train_df = dataset.iloc[:limite]
+test_df = dataset.iloc[limite:] 
+
+x_train_dataframe = train_df[features]
+y_train_dataframe = train_df["Hogwarts House"]
+x_test_dataframe = test_df[features]
+y_test_dataframe = test_df["Hogwarts House"]
+
+class Transformer:
+    def __init__(self, x_dataset, features):
+        self.features = features
+        self.mean = x_dataset[features].mean()
+        self.std = x_dataset[features].std()
+
+    def z_score(self, dataset):
+        return ((dataset[self.features] - self.mean[self.features]) / self.std[self.features])
+        
+
+#print(x_train_dataframe)
+transformer = Transformer(dataset, features)
+x_train_dataframe_n = transformer.z_score(x_train_dataframe)
+x_test_dataframe_n = transformer.z_score(x_test_dataframe)
+
+#print(x_train_dataframe_n[(x_train_dataframe_n == 0).any(axis=1)])
+#print(x_train_dataframe_n)
+#print(x_test_dataframe_n)
+
+print(y_train_dataframe)
+y_train_dataframe_hufflepuff = y_train_dataframe.map({"Hufflepuff": 1, "Gryffindor": 0, "Ravenclaw": 0, "Slytherin": 0})
+y_train_dataframe_gryffindor = y_train_dataframe.map({"Hufflepuff": 0, "Gryffindor": 1, "Ravenclaw": 0, "Slytherin": 0})
+y_train_dataframe_ravenclaw = y_train_dataframe.map({"Hufflepuff": 0, "Gryffindor": 0, "Ravenclaw": 1, "Slytherin": 0})
+y_train_dataframe_slytherin = y_train_dataframe.map({"Hufflepuff": 0, "Gryffindor": 0, "Ravenclaw": 0, "Slytherin": 1})
+
+
+
+
+
+
+
+#dataset["Bias"] = 1
+
+
+
+
+
+
+#lr_train = logistic_regression_train(x_dataset, y_dataset, features, categories)
  
-lr_train.launch()
+# lr_train.launch()
 
 
 
