@@ -52,23 +52,26 @@ class logistic_regression_train:
         nb_lines = np.shape(self.x_dataset)[0]
         nb_features = np.shape(self.x_dataset)[1]
         i_feature = 0
+        new_thetas = self.thetas.copy()
         for i_feature in range(nb_features):
             i_line = 0
             errors = 0
             for i_line in range(nb_lines):
                 errors += (self.predict(i_line) - self.y_dataset[i_line]) * self.x_dataset[i_line][i_feature] 
             errors = errors / nb_lines
-            self.thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
+            new_thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
+        self.thetas = new_thetas
         #print(self.thetas)
 
     def launch(self):
-        i = 0
-        for i in range(3000):
+        print("cost = ",self.loss())
+        #i = 0
+        for i in range(1000):
             self.train(0.01)
             if i % 100 == 0:
-                lossii = self.loss()
-                print(i, " : ", lossii)
+                print("cost = ",self.loss())
         print(self.thetas)
+
             #np.save(f"thetas_{category}.npy", self.thetas)
 
 class Predictor:
@@ -102,6 +105,8 @@ class Predictor:
         predictions = list()
         for i in range(np.shape(self.x_dataset)[0]):
             predictions.append(self.multi_class_predict(i))
+        result = pd.Series(predictions);
+        result.to_csv("result.csv")
         return pd.Series(predictions)
 
 

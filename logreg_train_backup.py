@@ -63,7 +63,7 @@ class logistic_regression_train:
 
     def launch(self):
         i = 0
-        for i in range(3000):
+        for i in range(10):
             self.train(0.01)
             if i % 100 == 0:
                 lossii = self.loss()
@@ -135,12 +135,12 @@ dataset = pd.read_csv('dataset_train.csv')
 
 
 print ("Separation du dataframe en donnéés d'entrainement et données de test")
-#train_df = dataset.sample(frac=0.8)
-#test_df = dataset.drop(train_df.index)
+train_df = dataset.sample(frac=0.8)
+test_df = dataset.drop(train_df.index)
 
-limite = int(len(dataset) * 0.8)
+""" limite = int(len(dataset) * 0.9)
 train_df = dataset.iloc[:limite]
-test_df = dataset.iloc[limite:] 
+test_df = dataset.iloc[limite:]  """
 
 x_train_dataframe = train_df[features]
 y_train_dataframe = train_df["Hogwarts House"]
