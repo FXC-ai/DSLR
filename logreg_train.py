@@ -4,9 +4,9 @@ import numpy as np
 import pickle
 from model import logreg_model
 from Transformer import Transformer
-from logreg_predict import Logreg_predict
+#from logreg_predict import Logreg_predict
 
-np.set_printoptions(linewidth=np.inf, threshold=np.inf, suppress=True)
+np.set_printoptions(linewidth=np.inf, suppress=True)
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', None) 
 
@@ -44,12 +44,7 @@ class Logreg_train:
     def launch(self ,learning_rate : float, iterations : int):
         for _ in range(iterations):
             self.train(learning_rate)
-        print(self.thetas)
-
-            #np.save(f"thetas_{category}.npy", self.thetas)
-
-
-
+        # print(self.thetas)
 
 features = [
         "Arithmancy",
@@ -69,20 +64,13 @@ features = [
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-
-#print ("Chargement des données d'entraînement :")
 train_df = pd.read_csv('dataset_train.csv')
-
-#print ("Separation du dataframe en données d'entrainement et données de test")
 
 x_train_dataframe = train_df[features]
 y_train_dataframe = train_df["Hogwarts House"]
 
 transformer = Transformer(features)
 transformer.initialize(x_train_dataframe)
-
-print(type(transformer.means))
-print(transformer.stds)
 
 x_train_dataframe_n = transformer.z_score(x_train_dataframe)
 
@@ -103,43 +91,28 @@ lr_huff.launch(0.01, 1)
 lr_slyt.launch(0.01, 1)
 thetas = {"Hufflepuff" : lr_huff.thetas,  "Gryffindor": lr_gryf.thetas, "Ravenclaw": lr_rave.thetas, "Slytherin": lr_slyt.thetas}
 
-payload = {
-        "transfomer" : {
-            "means" : transformer.means,
-            "std" : transformer.stds
-        },
-        "weight" : {
-            "Hufflepuff" : lr_huff.thetas,
-            "Gryffindor": lr_gryf.thetas,
-            "Ravenclaw": lr_rave.thetas,
-            "Slytherin": lr_slyt.thetas
-        }
-    
-    }
+print (thetas)
 
+payload = {
+    "stats" :
+        {
+            "means" : transformer.means,
+            "stds" : transformer.stds
+        },
+    "weights" : thetas
+}
 
 with open("weight.pkl", "wb") as f:
     pickle.dump(payload, f)
-#print("Prediction du modele")
-dict_y_test = {
-        "Hufflupuff" : y_train_dataframe_hufflepuff.to_numpy,
-        "Gryffindor": y_train_dataframe_gryffindor.to_numpy,
-        "Ravenclaw": y_train_dataframe_ravenclaw.to_numpy,
-        "Slytherin": y_train_dataframe_slytherin.to_numpy
-    }
 
 
-x_test_dataframe = pd.read_csv('dataset_test.csv')[features]
+""" x_test_dataframe = pd.read_csv('dataset_test.csv')[features]
 x_test_dataframe_n = transformer.z_score(x_test_dataframe)
 
-#print(x_test_dataframe_n)
+print (x_test_dataframe_n)
 
-y_test_dataframe = pd.read_csv('verite.csv')["Hogwarts House"]
-#print(y_test_dataframe)
-
-predictor = Logreg_predict(x_test_dataframe_n.to_numpy(), dict_y_test, thetas, categories)
-
-predictor.multi_class_predict_all()
+predictor = Logreg_predict(x_test_dataframe_n.to_numpy(), thetas, categories)
+predictor.multi_class_predict_all() """
 
 
 
