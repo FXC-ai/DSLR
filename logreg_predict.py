@@ -27,10 +27,9 @@ class Logreg_predict:
         predictions = list()
         for i in range(np.shape(self.x_dataset)[0]):
             predictions.append(self.multi_class_predict(i))
-        result = pd.Series(predictions)
-        result.to_csv("houses.csv")
-        return pd.Series(predictions)
-
+        result = pd.DataFrame(predictions, columns=["Hogwarts House"])
+        result.to_csv("houses.csv", index_label="Index")
+        return pd.DataFrame(predictions)
 
 features = [
         "Arithmancy",
@@ -52,21 +51,12 @@ categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
 x_test_dataframe = pd.read_csv('dataset_test.csv')[features]
 
-
 with open("weight.pkl", "rb") as f:
     payload = pickle.load(f)
-
 
 transformer = Transformer(features)
 transformer.load(payload["stats"]["means"], payload["stats"]["stds"])
 x_test_dataframe_n = transformer.z_score(x_test_dataframe).to_numpy()
-
-#print (x_test_dataframe_n)
-
-print(type(payload["weights"]["Hufflepuff"]))
-
-
-
 
 logreg_predict = Logreg_predict(x_test_dataframe_n, payload["weights"], categories)
 

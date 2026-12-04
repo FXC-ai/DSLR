@@ -91,8 +91,6 @@ lr_huff.launch(0.01, 1)
 lr_slyt.launch(0.01, 1)
 thetas = {"Hufflepuff" : lr_huff.thetas,  "Gryffindor": lr_gryf.thetas, "Ravenclaw": lr_rave.thetas, "Slytherin": lr_slyt.thetas}
 
-print (thetas)
-
 payload = {
     "stats" :
         {
@@ -104,17 +102,4 @@ payload = {
 
 with open("weight.pkl", "wb") as f:
     pickle.dump(payload, f)
-
-
-""" x_test_dataframe = pd.read_csv('dataset_test.csv')[features]
-x_test_dataframe_n = transformer.z_score(x_test_dataframe)
-
-print (x_test_dataframe_n)
-
-predictor = Logreg_predict(x_test_dataframe_n.to_numpy(), thetas, categories)
-predictor.multi_class_predict_all() """
-
-
-
-
 
