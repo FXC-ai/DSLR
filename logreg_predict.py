@@ -26,3 +26,5 @@ class Logreg_predict:
         result = pd.Series(predictions);
         result.to_csv("result.csv")
         return pd.Series(predictions)
+
+

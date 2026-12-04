@@ -1,6 +1,7 @@
 import pandas as pd
 from math import log
 import numpy as np
+import pickle
 from model import logreg_model
 from Transformer import Transformer
 from logreg_predict import Logreg_predict
@@ -102,7 +103,23 @@ lr_huff.launch(0.01, 1)
 lr_slyt.launch(0.01, 1)
 thetas = {"Hufflepuff" : lr_huff.thetas,  "Gryffindor": lr_gryf.thetas, "Ravenclaw": lr_rave.thetas, "Slytherin": lr_slyt.thetas}
 
+payload = {
+        "transfomer" : {
+            "means" : transformer.means,
+            "std" : transformer.stds
+        },
+        "weight" : {
+            "Hufflepuff" : lr_huff.thetas,
+            "Gryffindor": lr_gryf.thetas,
+            "Ravenclaw": lr_rave.thetas,
+            "Slytherin": lr_slyt.thetas
+        }
+    
+    }
 
+
+with open("weight.pkl", "wb") as f:
+    pickle.dump(payload, f)
 #print("Prediction du modele")
 dict_y_test = {
         "Hufflupuff" : y_train_dataframe_hufflepuff.to_numpy,
