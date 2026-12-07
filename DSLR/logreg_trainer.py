@@ -1,7 +1,7 @@
 import numpy as np
 from math import log
-from model import logreg_model
-
+from DSLR.model import logreg_model
+    
 class logreg_trainer:
     def __init__ (self, x_dataset: np.ndarray, y_dataset: np.ndarray):
         self.x_dataset = np.hstack([x_dataset, np.ones((x_dataset.shape[0], 1))])
