@@ -2,9 +2,10 @@ import pandas as pd
 from math import log
 import numpy as np
 import pickle
-from model import logreg_model
+from DSLR.model import logreg_model
 from Transformer import Transformer
-#from logreg_predict import Logreg_predict
+import argparse
+
 
 np.set_printoptions(linewidth=np.inf, suppress=True)
 pd.set_option('display.max_columns', None)
@@ -64,7 +65,15 @@ features = [
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-train_df = pd.read_csv('dataset_train.csv')
+parser = argparse.ArgumentParser(description="Training program for the sorting hat.")
+
+parser.add_argument("filename", help="File containing training dataset.")
+
+args = parser.parse_args()
+
+print(args.filename)
+
+train_df = pd.read_csv(args.filename)
 
 x_train_dataframe = train_df[features]
 y_train_dataframe = train_df["Hogwarts House"]

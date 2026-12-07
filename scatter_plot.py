@@ -1,4 +1,3 @@
-
 import pandas as pd
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', 1000)
@@ -6,14 +5,9 @@ import plotly.express as px
 
 import plotly.graph_objects as go
 
-# https://mrmint.fr/logistic-regression-machine-learning-introduction-simple
-# https://www.datacamp.com/fr/tutorial/understanding-logistic-regression-python
-# https://www.ibm.com/fr-fr/think/topics/logistic-regression
-# https://www.miximum.fr/blog/affaire-de-logistique/
+
 pd.set_option('display.width', 1000)
 dataset = pd.read_csv('dataset_train.csv')
-
-
 
 df = dataset[
     [
@@ -30,11 +24,6 @@ df = dataset[
         "Flying"]
     ]
 
-"""
-
-df = df['Hogwarts House'].replace(hogwarts_house_color)
-
-"""
 hogwarts_house = ["Hufflepuff", "Gryffindor", "Ravenclaw", "Slytherin"]
 hogwarts_house_color = dict(Hufflepuff="#f1f422", Gryffindor="#c7462f", Ravenclaw="#3333af", Slytherin="#294103")
 

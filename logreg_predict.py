@@ -1,11 +1,10 @@
 import numpy as np
 import pandas as pd
-from model import logreg_model
+from DSLR.model import logreg_model
 from Transformer import Transformer
 import pickle
 
 np.set_printoptions(linewidth=np.inf, suppress=True)
-
 
 class Logreg_predict:
     def __init__(self, x_dataset: np.ndarray, thetas : dict[str, np.ndarray], categories : list):
@@ -49,7 +48,7 @@ features = [
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-x_test_dataframe = pd.read_csv('dataset_test.csv')[features]
+x_test_dataframe = pd.read_csv('datas/dataset_test.csv')[features]
 
 with open("weight.pkl", "rb") as f:
     payload = pickle.load(f)

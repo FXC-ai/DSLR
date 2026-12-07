@@ -1,13 +1,12 @@
 import plotly.graph_objects as go
-import plotly.express as px
 from plotly.subplots import make_subplots
 
 import pandas as pd
+
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', 1000)
-
-# https://mrmint.fr/logistic-regression-machine-learning-introduction-simple
 pd.set_option('display.width', 1000)
+
 dataset = pd.read_csv('dataset_train.csv')
 
 print(dataset)
@@ -32,10 +31,7 @@ hogwarts_house_colors = {"Hufflepuff":"#ECD75B", "Gryffindor":"#AA0001","Slyther
 nb_row = 4
 nb_col = 4
 
-
 dataset_matter = dataset[["Hogwarts House", "Arithmancy","Astronomy","Herbology","Defense Against the Dark Arts","Divination","Muggle Studies","Ancient Runes","History of Magic","Transfiguration","Potions","Care of Magical Creatures","Charms","Flying"]]
-
-
 
 fig = make_subplots(
     rows=nb_row, 
@@ -45,10 +41,8 @@ fig = make_subplots(
 for idx, matter in enumerate(matters):
     row = (idx // nb_row) + 1
     col_pos = (idx % nb_col) + 1
-
     for house in hogwarts_house:
         subset = dataset_matter[dataset_matter["Hogwarts House"] == house]
-
         fig.add_trace(
             go.Histogram
             (
