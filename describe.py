@@ -37,7 +37,7 @@ class Describe :
                 header += matter[:20] + (23 - len(matter[:20])) * " "
         print(header)
 
-        stats = ["Count", "Mean",  "Std", "Min", "Quartile1", "Quartile2", "Quartile3", "Max"]
+        stats = ["Count", "Mean",  "Std", "Min", "25%", "50%", "75%", "Max"]
         for stat in stats:
             space = (15 - len(stat)) * " "
             statline = stat + space
@@ -47,7 +47,7 @@ class Describe :
             print(statline)
 
     def read_csv(self):
-        with open('dataset_train.csv', 'r', encoding='utf-8') as f:
+        with open('datas/dataset_train.csv', 'r', encoding='utf-8') as f:
             lecteur = csv.DictReader(f, delimiter=',')
             self.fieldnames = lecteur.fieldnames
 
@@ -57,9 +57,9 @@ class Describe :
                         "Mean": 0.0,
                         "Std" : 0.0,
                         "Max" : None,
-                        "Quartile1": 0.0,
-                        "Quartile2":0.0,
-                        "Quartile3":0.0,
+                        "25%": 0.0,
+                        "50%":0.0,
+                        "75%":0.0,
                         "Min":None,
                         "values":[]
                         }
@@ -102,9 +102,9 @@ class Describe :
             if(matter not in ["First Name", "Last Name", "Index", "Hogwarts House", "Birthday", "Best Hand"]):
                 self.statistics[matter]['Mean'] = self.statistics[matter]["Mean"] / self.statistics[matter]["Count"]
                 self.statistics[matter]["values"].sort()
-                self.statistics[matter]["Quartile1"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4)]
-                self.statistics[matter]["Quartile2"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4) * 2]
-                self.statistics[matter]["Quartile3"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4) * 3]
+                self.statistics[matter]["25%"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4)]
+                self.statistics[matter]["50%"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4) * 2]
+                self.statistics[matter]["75%"] = self.statistics[matter]["values"][int(self.statistics[matter]["Count"] / 4) * 3]
                 self.statistics[matter]["Std"] = self.std(self.statistics[matter]["Mean"], self.statistics[matter]["values"], self.statistics[matter]["Count"])
 
 describe = Describe()
