@@ -3,49 +3,18 @@ from math import log
 import numpy as np
 import pickle
 from DSLR.model import logreg_model
+from DSLR.logreg_trainer import logreg_trainer
 from Transformer import Transformer
 import argparse
-
 
 np.set_printoptions(linewidth=np.inf, suppress=True)
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', None) 
 
-class Logreg_train:
-    def __init__ (self, x_dataset: np.ndarray, y_dataset: np.ndarray):
-        self.x_dataset = np.hstack([x_dataset, np.ones((x_dataset.shape[0], 1))])
-        self.y_dataset = y_dataset
-        self.thetas = np.zeros(np.shape(self.x_dataset)[1], dtype=float)
-
-    def predict(self, index : int):
-        return logreg_model(self.x_dataset[index], self.thetas)
-
-    def loss(self): 
-        nb_line = np.shape(self.x_dataset)[0]
-        cost = 0
-        i = 0
-        for i in range(nb_line):
-            cost += log(self.predict(i)) * self.y_dataset[i] + log(1-self.predict(i)) * (1 - self.y_dataset[i])
-        return (-cost) / nb_line
-
-    def train (self, learning_rate : float):
-        nb_lines = np.shape(self.x_dataset)[0]
-        nb_features = np.shape(self.x_dataset)[1]
-        i_feature = 0
-        new_thetas = self.thetas.copy()
-        for i_feature in range(nb_features):
-            i_line = 0
-            errors = 0
-            for i_line in range(nb_lines):
-                errors += (self.predict(i_line) - self.y_dataset[i_line]) * self.x_dataset[i_line][i_feature] 
-            errors = errors / nb_lines
-            new_thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
-        self.thetas = new_thetas
-
-    def launch(self ,learning_rate : float, iterations : int):
-        for _ in range(iterations):
-            self.train(learning_rate)
-        # print(self.thetas)
+parser = argparse.ArgumentParser(description="Training program for the sorting hat.")
+parser.add_argument("filename", help="File containing training dataset.")
+args = parser.parse_args()
+train_df = pd.read_csv(args.filename)
 
 features = [
         "Arithmancy",
@@ -63,17 +32,7 @@ features = [
         "Flying",
     ]
 
-categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
-
-parser = argparse.ArgumentParser(description="Training program for the sorting hat.")
-
-parser.add_argument("filename", help="File containing training dataset.")
-
-args = parser.parse_args()
-
-print(args.filename)
-
-train_df = pd.read_csv(args.filename)
+categories = {"Hufflepuff": 0, "Gryffindor": 0, "Ravenclaw": 0, "Slytherin": 0}
 
 x_train_dataframe = train_df[features]
 y_train_dataframe = train_df["Hogwarts House"]
@@ -89,16 +48,22 @@ y_train_dataframe_ravenclaw  = y_train_dataframe.map({"Hufflepuff": 0, "Gryffind
 y_train_dataframe_slytherin  = y_train_dataframe.map({"Hufflepuff": 0, "Gryffindor": 0, "Ravenclaw": 0, "Slytherin": 1})
 
 #print("Entrainement du modele :")
-lr_gryf = Logreg_train(x_train_dataframe_n.to_numpy(), y_train_dataframe_gryffindor.to_numpy())
-lr_rave = Logreg_train(x_train_dataframe_n.to_numpy(), y_train_dataframe_ravenclaw.to_numpy())
-lr_huff = Logreg_train(x_train_dataframe_n.to_numpy(), y_train_dataframe_hufflepuff.to_numpy())
-lr_slyt = Logreg_train(x_train_dataframe_n.to_numpy(), y_train_dataframe_slytherin.to_numpy())
+lr_gryf = logreg_trainer(x_train_dataframe_n.to_numpy(), y_train_dataframe_gryffindor.to_numpy())
+lr_rave = logreg_trainer(x_train_dataframe_n.to_numpy(), y_train_dataframe_ravenclaw.to_numpy())
+lr_huff = logreg_trainer(x_train_dataframe_n.to_numpy(), y_train_dataframe_hufflepuff.to_numpy())
+lr_slyt = logreg_trainer(x_train_dataframe_n.to_numpy(), y_train_dataframe_slytherin.to_numpy())
 
 lr_gryf.launch(0.01, 1)
 lr_rave.launch(0.01, 1)
 lr_huff.launch(0.01, 1)
 lr_slyt.launch(0.01, 1)
-thetas = {"Hufflepuff" : lr_huff.thetas,  "Gryffindor": lr_gryf.thetas, "Ravenclaw": lr_rave.thetas, "Slytherin": lr_slyt.thetas}
+
+thetas = {
+        "Hufflepuff" : lr_huff.thetas,
+        "Gryffindor": lr_gryf.thetas,
+        "Ravenclaw": lr_rave.thetas,
+        "Slytherin": lr_slyt.thetas
+    }
 
 payload = {
     "stats" :
