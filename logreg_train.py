@@ -61,6 +61,6 @@ payload = {
     "weights" : weights
 }
 
-with open("weight.pkl", "wb") as f:
+with open("weights.pkl", "wb") as f:
     pickle.dump(payload, f)
 

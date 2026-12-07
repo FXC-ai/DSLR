@@ -1,34 +1,18 @@
 import numpy as np
 import pandas as pd
 from DSLR.model import logreg_model
+from DSLR.logreg_predictor import logreg_predictor
 from Transformer import Transformer
 import pickle
+import argparse
 
 np.set_printoptions(linewidth=np.inf, suppress=True)
 
-class Logreg_predict:
-    def __init__(self, x_dataset: np.ndarray, thetas : dict[str, np.ndarray], categories : list):
-        self.x_dataset = np.hstack([x_dataset, np.ones((x_dataset.shape[0], 1))])
-        self.thetas = thetas
-        self.categories = categories
-        
-    def predict(self, index, category):
-        return  logreg_model(self.x_dataset[index], self.thetas[category])
-
-    def multi_class_predict(self, index):
-        result = {category : 0 for category in self.categories}
-        for category in self.categories :
-            result[category] = self.predict(index, category)
-        prediction = max(result, key=result.get)
-        return prediction
-
-    def multi_class_predict_all(self):
-        predictions = list()
-        for i in range(np.shape(self.x_dataset)[0]):
-            predictions.append(self.multi_class_predict(i))
-        result = pd.DataFrame(predictions, columns=["Hogwarts House"])
-        result.to_csv("houses.csv", index_label="Index")
-        return pd.DataFrame(predictions)
+parser = argparse.ArgumentParser(description="Prediction program for the sorting hat.")
+parser.add_argument("filename", help="File containing training dataset.")
+parser.add_argument("weights", help="File containing the weights of the model")
+args = parser.parse_args()
+train_df = pd.read_csv(args.filename)
 
 features = [
         "Arithmancy",
@@ -48,15 +32,15 @@ features = [
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-x_test_dataframe = pd.read_csv('datas/dataset_test.csv')[features]
+x_test_dataframe = pd.read_csv(args.filename)[features]
 
-with open("weight.pkl", "rb") as f:
+with open(args.weights, "rb") as f:
     payload = pickle.load(f)
 
 transformer = Transformer(features)
 transformer.load(payload["stats"]["means"], payload["stats"]["stds"])
 x_test_dataframe_n = transformer.z_score(x_test_dataframe).to_numpy()
 
-logreg_predict = Logreg_predict(x_test_dataframe_n, payload["weights"], categories)
+logreg_predict = logreg_predictor(x_test_dataframe_n, payload["weights"], categories)
 
 logreg_predict.multi_class_predict_all()
