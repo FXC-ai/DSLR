@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from DSLR.model import logreg_model
 from DSLR.logreg_predictor import logreg_predictor
-from Transformer import Transformer
+from DSLR.Transformer import Transformer
 import pickle
 import argparse
 

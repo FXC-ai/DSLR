@@ -6,6 +6,9 @@ dataset = pd.read_csv('datas/dataset_train.csv')
 features = [
             "Astronomy",
             "Defense Against the Dark Arts",
+            "Hogwarts House",
+            "Last Name",
+            "First Name"
         ]
 
 df = dataset[features]
@@ -21,7 +24,8 @@ fig = px.scatter(
         x="Astronomy",
         y="Defense Against the Dark Arts",
         color="Hogwarts House",
-        hover_data=['Hogwarts House']
+        hover_data=['First Name', 'Last Name'],
+        title="Similar features"
     )
 fig.show()
 
