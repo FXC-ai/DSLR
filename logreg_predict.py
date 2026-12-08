@@ -1,10 +1,9 @@
 import numpy as np
 import pandas as pd
-from DSLR.model import logreg_model
-from DSLR.logreg_predictor import logreg_predictor
-from DSLR.Transformer import Transformer
 import pickle
 import argparse
+from DSLR.logreg_predictor import logreg_predictor
+from DSLR.Transformer import Transformer
 
 np.set_printoptions(linewidth=np.inf, suppress=True)
 
@@ -32,15 +31,37 @@ features = [
 
 categories = ["Hufflepuff", "Slytherin", "Gryffindor", "Ravenclaw"]
 
-x_test_dataframe = pd.read_csv(args.filename)[features]
+try :
+    x_test_dataframe = pd.read_csv(args.filename)[features]
+except Exception as e:
+    print("The file can not be used for the prediction session.")
+    print(type(e).__name__, " ", str(e))
+    exit()
 
-with open(args.weights, "rb") as f:
-    payload = pickle.load(f)
+try :
+    with open(args.weights, "rb") as f:
+        payload = pickle.load(f)
+    for key, value in payload["weights"].items():
+        print(key, " ", value)
+except Exception as e:
+    print(f"Impossible to load weights from {args.weights}")
+    print(type(e).__name__, " ", str(e))
+    exit()
 
-transformer = Transformer(features)
-transformer.load(payload["stats"]["means"], payload["stats"]["stds"])
-x_test_dataframe_n = transformer.z_score(x_test_dataframe).to_numpy()
+try :
+    transformer = Transformer(features)
+    transformer.load(payload["stats"]["means"], payload["stats"]["stds"])
+    x_test_dataframe_n = transformer.z_score(x_test_dataframe).to_numpy()
+except Exception as e :
+    print("Data preprocessing failed.")
+    print(type(e).__name__, " ", str(e))
+    exit()
 
-logreg_predict = logreg_predictor(x_test_dataframe_n, payload["weights"], categories)
-
-logreg_predict.multi_class_predict_all()
+try :
+    logreg_predict = logreg_predictor(x_test_dataframe_n, payload["weights"], categories)
+    logreg_predict.multi_class_predict_all()
+    print("houses.csv created.")
+except Exception as e:
+    print("Prediction attempt failed.")
+    print(type(e).__name__, " ", str(e))
+    exit()

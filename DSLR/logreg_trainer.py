@@ -2,7 +2,7 @@ import numpy as np
 from math import log
 from DSLR.model import logreg_model
 from typing import Literal
-    
+
 class logreg_trainer:
     def __init__ (self, x_dataset: np.ndarray, y_dataset: np.ndarray):
         self.x_dataset = np.hstack([x_dataset, np.ones((x_dataset.shape[0], 1))])
@@ -39,7 +39,6 @@ class logreg_trainer:
         nb_features = np.shape(self.x_dataset)[1]
         i_feature = 0
         nb_batch = nb_lines // 16
-        
         for i_batch in range (nb_batch):
             new_thetas = self.thetas.copy()
             for i_feature in range(nb_features):
@@ -68,7 +67,7 @@ class logreg_trainer:
         for _ in range(nb_epochs):
             if algorithm == "GD":
                 self.train_sgd(learning_rate)
-            if algorithm == "GD-MB":
+            if algorithm == "MB-GD":
                 self.train_sgd_mini_batch_16(learning_rate)
             if algorithm == "SGD":
                 self.train_sgd_fixed_order(learning_rate)
