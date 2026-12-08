@@ -53,7 +53,7 @@ try :
     x_train_dataframe = train_df[features]
     y_train_dataframe = train_df["Hogwarts House"]
 except Exception as e :
-    print("The features of the training set are not the expected ones.")
+    print("The features of the training set are not the as expected.")
     print(type(e).__name__, " ", str(e))
     exit()
 
