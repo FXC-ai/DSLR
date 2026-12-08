@@ -20,7 +20,7 @@ features = [
         "Arithmancy",
         "Astronomy",
         "Herbology",
-        "Defense Against the Dark Arts",
+        #"Defense Against the Dark Arts",
         "Divination",
         "Muggle Studies",
         "Ancient Runes",
@@ -49,7 +49,7 @@ for house in categories:
     mask = {category : 1 if house==category else 0 for category in categories}
     current_y_train_dataframe = y_train_dataframe.map(mask)
     lr = logreg_trainer(x_train_dataframe_n.to_numpy(), current_y_train_dataframe.to_numpy())
-    lr.launch(learning_rate, 1, "GD")
+    lr.launch(learning_rate, 1, "SGD")
     weights[house] = lr.thetas
 
 payload = {

@@ -34,7 +34,7 @@ class logreg_trainer:
             new_thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
         self.thetas = new_thetas
 
-    def train_stochastic (self, learning_rate : float):
+    def train_stochastic_fixed_order (self, learning_rate : float):
         nb_lines = np.shape(self.x_dataset)[0]
         nb_features = np.shape(self.x_dataset)[1]
         i_line = 0
@@ -43,25 +43,15 @@ class logreg_trainer:
             errors = 0
             new_thetas = self.thetas.copy()
             for i_feature in range(nb_features):
-                #print(i_line," ",self.predict(i_line))
-                errors += (self.predict(i_line) - self.y_dataset[i_line]) * self.x_dataset[i_line][i_feature]
-                #print(i_feature, "/", nb_features)
+                errors = (self.predict(i_line) - self.y_dataset[i_line]) * self.x_dataset[i_line][i_feature]
                 new_thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
+            #print(self.thetas)
             self.thetas = new_thetas
-
-
-
-        for i_feature in range(nb_features):
-            i_line = 0
-            errors = 0
-            for i_line in range(nb_lines):
-                errors += (self.predict(i_line) - self.y_dataset[i_line]) * self.x_dataset[i_line][i_feature] 
-                self.thetas [i_feature] = self.thetas[i_feature] - learning_rate * errors
 
     def launch(self ,learning_rate : float, nb_epochs : int, algorithm : Literal["GD", "SGD"]):
         for _ in range(nb_epochs):
             if algorithm == "GD":
                 self.train(learning_rate)
             if algorithm == "SGD":
-                self.train_stochastic(learning_rate)
+                self.train_stochastic_fixed_order(learning_rate)
         print(self.thetas)

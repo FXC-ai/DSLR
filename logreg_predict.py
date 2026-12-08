@@ -18,7 +18,7 @@ features = [
         "Arithmancy",
         "Astronomy",
         "Herbology",
-        "Defense Against the Dark Arts",
+        #"Defense Against the Dark Arts",
         "Divination",
         "Muggle Studies",
         "Ancient Runes",
