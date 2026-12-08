@@ -1,7 +1,5 @@
-# Arrête le script en cas d'erreur PowerShell
 $ErrorActionPreference = "Stop"
 
-# Fonction utilitaire pour exécuter une commande et vérifier son code de retour
 function Invoke-Step {
     param (
         [string]$StepName,
@@ -17,7 +15,7 @@ function Invoke-Step {
 
 # Exécution séquentielle des 3 commandes
 Invoke-Step "1. Entrainement du modele" {
-    python .\logreg_train.py .\datas\dataset_train.csv
+    python .\logreg_train.py .\datas\dataset_train.csv -a SGD
 }
 
 Invoke-Step "2. Prediction sur les donnees de test" {

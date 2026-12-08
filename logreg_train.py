@@ -7,13 +7,19 @@ from DSLR.logreg_trainer import logreg_trainer
 from DSLR.Transformer import Transformer
 import argparse
 
-np.set_printoptions(linewidth=np.inf, suppress=True)
-pd.set_option('display.max_columns', None)
-pd.set_option('display.width', None) 
-
 parser = argparse.ArgumentParser(description="Training program for the sorting hat.")
 parser.add_argument("filename", help="File containing training dataset.")
+parser.add_argument(
+    "-a", "--algorithm",
+    choices=["GD", "GD-MB", "SGD"],
+    default="GD",
+    help="Choose a training algorithm (GD : Gradient Descente, GB-MB : Mini Batch Gradient Descent, SGD : Stcochastic Gradient Descent)"
+)
+
 args = parser.parse_args()
+
+print(f"Algrorithm : {args.algorithm}")
+
 train_df = pd.read_csv(args.filename)
 
 features = [
@@ -49,7 +55,7 @@ for house in categories:
     mask = {category : 1 if house==category else 0 for category in categories}
     current_y_train_dataframe = y_train_dataframe.map(mask)
     lr = logreg_trainer(x_train_dataframe_n.to_numpy(), current_y_train_dataframe.to_numpy())
-    lr.launch(learning_rate, 1, "SGD")
+    lr.launch(learning_rate, 1, args.algorithm)
     weights[house] = lr.thetas
 
 payload = {
